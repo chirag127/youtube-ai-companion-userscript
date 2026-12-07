@@ -9,7 +9,9 @@ A ScriptCat userscript for transcript-based summaries, questions, and AI-suggest
 These describe the local implementation, not a verified installed release. See the [release checklist](RELEASE-CHECKLIST.md) for evidence and remaining gates.
 
 - Import timestamped VTT, SRT, or JSON captions, or read cues from YouTube's open transcript panel.
-- Request summaries, answers, and segment suggestions with clickable evidence timestamps.
+- Request summaries, chapters, key takeaways, answers, and segment suggestions with clickable evidence timestamps. Chapters are navigation-only markers, not skip intervals.
+- Ask follow-up questions in Chat; earlier questions and answers are kept per video and sent with each new question.
+- Show colored timeline markers for suggested segments and, per category, choose disabled, show only, manual skip after review, or automatic local skip.
 - Configure g4f (model `auto`) and OpenAI-compatible endpoints, models, optional keys, enabled status, and fallback order in Settings.
 - Reject unknown evidence IDs, invalid segment bounds, empty responses, and truncated completions.
 - Cancel pending requests and revoke sharing consent when the video, transcript, or provider destinations change.
@@ -18,7 +20,7 @@ These describe the local implementation, not a verified installed release. See t
 
 See the [shared userscript installation guide](https://github.com/chirag127/userscript-install-guide). The installable file is `youtube-ai-companion.user.js` in this directory. Users do not need Node.js or Python to run that file. Run the development commands below from `scripts/youtube-ai-companion/`.
 
-For local development, pair **ScriptCat External Access** with sctl separately from sctl Browser, then run:
+For local development, run:
 
 ```sh
 npm ci
@@ -28,7 +30,7 @@ npm test
 npm run test:browser
 ```
 
-Those commands build and test local fixtures; they do not install the script. After authorizing and pairing the intended ScriptCat instance, run `npm run install:scriptcat`. Installation requires approval under ScriptCat's configured policy. Read back the installed source with `sctl get <uuid> -o source` and compare it with the built artifact before testing on a real YouTube video.
+Those commands build and test local fixtures; they do not install the script and need no pairing. To install, pair **ScriptCat External Access** with sctl separately from sctl Browser. After authorizing and pairing the intended ScriptCat instance, run `npm run install:scriptcat`. Installation requires approval under ScriptCat's configured policy. Read back the installed source with `sctl get <uuid> -o source` and compare it with the built artifact before testing on a real YouTube video.
 
 Browser fixture tests use mocked GM APIs, YouTube pages, and model responses; they do not establish installation, live transcript extraction, or live-provider success. ScriptCat runs JavaScript `.user.js` files, not Python `.py` files.
 
@@ -55,7 +57,7 @@ Keys are held in userscript-manager storage, not YouTube localStorage; manager b
 
 Transcript and results are treated as untrusted text. Evidence validation checks structure and timestamps, **not whether a claim is true or supported semantically**. Caption timing is not frame-accurate. The current extraction reads available DOM cues and cannot promise complete coverage. Requests over 180,000 serialized transcript characters are refused rather than silently truncated.
 
-Suggestions are not SponsorBlock community annotations and are never submitted automatically. Visual intros, credits, overlays, music, and silence cannot reliably be identified from transcript text alone. The preview currently provides timestamp links, not colored player markers or automatic skipping. Chat currently answers individual questions rather than retaining a conversational history.
+Suggestions are not SponsorBlock community annotations and are never submitted automatically. Visual intros, credits, overlays, music, and silence cannot reliably be identified from transcript text alone. Suggested segments appear as colored markers on the player timeline. Automatic skipping is opt-in per category and only runs when Settings sets the automatic playback owner to Companion (default: SponsorBlock / other extension); it skips AI suggestions without per-segment review, and AI can misclassify content. Manual mode requires checking the review box before Skip is enabled. Chat keeps prior turns for the current video and sends them with each new question.
 
 ## SponsorBlock and DeArrow boundaries
 
@@ -83,13 +85,13 @@ Reference links recorded in the preview documentation (not revalidated during th
 - [YouTube captions download](https://developers.google.com/youtube/data/reference/rest/v3/captions/download): official download requires permission to edit the video, so it is not a general transcript API for arbitrary videos.
 - [SponsorBlock guidelines](https://wiki.sponsor.ajay.app/w/Guidelines): preserve substantive content and review timing.
 
-Shared workspace knowledge is maintained at `C:/ws/docs/okf/`; it is not copied into every userscript repository.
+Shared workspace knowledge is maintained at `C:/ws/okf/`; it is not copied into every userscript repository.
 
 ## Project layout
 
 - `providers.js`: provider normalization, endpoint checks, cancellable completion with fallback.
 - `transcript.js`: VTT, SRT and JSON caption parsing, evidence and segment validation.
-- `app.js`: YouTube page UI, settings, consent and actions.
+- `app.js`: YouTube page UI, settings, consent, actions, chat history, timeline markers and opt-in auto-skip.
 - `build.cjs`: concatenates the three sources with the userscript header into `youtube-ai-companion.user.js`.
 - `scripts/install.cjs`: installs the built file with `sctl` (`SCTL_BINARY` overrides the binary path).
 - `tests/*.test.cjs`: Node unit tests. `tests/browser/*.spec.cjs`: Playwright fixture tests.
@@ -97,7 +99,7 @@ Shared workspace knowledge is maintained at `C:/ws/docs/okf/`; it is not copied 
 
 ## Verification status
 
-The prior preview README recorded 10 passing unit tests and 6 passing Chrome fixture tests, plus an installation failure: `INTERNAL_ERROR: extension not connected`. These are historical reports, not a fresh test run against the changing release candidate. This documentation pass did not rerun application tests or install the script.
+`npm test` passed on 2026-12-07: `tests 27`, `pass 27`, `fail 0`. Browser fixture tests were not rerun in that pass. An earlier installation attempt failed with `INTERNAL_ERROR: extension not connected`; the script has not been installed since.
 
 Current-candidate tests, installed-source matching, live YouTube extraction, upstream AI availability, remote CI, publication of the complete candidate, and the umbrella submodule commit remain release gates. An existing GitHub repository is not proof that the local implementation has been published. Follow the [release checklist](RELEASE-CHECKLIST.md); this is not a completed release.
 
