@@ -85,6 +85,16 @@ Reference links recorded in the preview documentation (not revalidated during th
 
 Shared workspace knowledge is maintained at `C:/ws/docs/okf/`; it is not copied into every userscript repository.
 
+## Project layout
+
+- `providers.js`: provider normalization, endpoint checks, cancellable completion with fallback.
+- `transcript.js`: VTT, SRT and JSON caption parsing, evidence and segment validation.
+- `app.js`: YouTube page UI, settings, consent and actions.
+- `build.cjs`: concatenates the three sources with the userscript header into `youtube-ai-companion.user.js`.
+- `scripts/install.cjs`: installs the built file with `sctl` (`SCTL_BINARY` overrides the binary path).
+- `tests/*.test.cjs`: Node unit tests. `tests/browser/*.spec.cjs`: Playwright fixture tests.
+- `okf/`: durable knowledge bundle.
+
 ## Verification status
 
 The prior preview README recorded 10 passing unit tests and 6 passing Chrome fixture tests, plus an installation failure: `INTERNAL_ERROR: extension not connected`. These are historical reports, not a fresh test run against the changing release candidate. This documentation pass did not rerun application tests or install the script.
