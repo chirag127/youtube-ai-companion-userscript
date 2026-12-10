@@ -2,11 +2,11 @@
 
 Status: **development preview; release gates remain open**. Documentation review: 2026-11-27.
 
-This checklist distinguishes source inspection, historical fixture results, installed-artifact verification, live upstream behavior, and publication. A checked item describes only its stated evidence. Other workers' pending changes are not completed features. See [README.md](README.md) for scope, setup, privacy, and limitations. Shared workspace knowledge remains canonical at `C:/ws/docs/okf/`; this file is the repository's release record, not a copy of that bundle.
+This checklist distinguishes source inspection, historical fixture results, installed-artifact verification, live upstream behavior, and publication. A checked item describes only its stated evidence. Other workers' pending changes are not completed features. See [README.md](README.md) for scope, setup, privacy, and limitations. This file is the repository's release record; it does not duplicate workspace instructions.
 
 ## Evidence already available
 
-- [x] Read the repository's `AGENTS.md`, preview README, source modules, build and installation scripts, package commands, and a browser fixture before preparing these documents.
+- [x] Read the applicable repository instructions (see the collection [AGENTS.md](../../AGENTS.md)), preview README, source modules, build and installation scripts, package commands, and a browser fixture before preparing these documents.
 - [x] Confirmed from source that the installable artifact is a JavaScript `.user.js` bundle; the script does not install or start g4f.
 - [x] Documented ordered fallback, optional endpoint-bound credentials, sharing consent, and the distinction between structural evidence validation and factual accuracy.
 - [x] Preserved the earlier README's report of 10 passing unit tests and 6 passing Chrome fixture tests as **historical evidence only**. No fresh application test run was performed during this documentation pass.
